@@ -68,6 +68,27 @@ describe('Integration Tests for message validation module', () => {
     test('should throw error if compiledSchema is not a function', () => {
       expect(() => validateMessage({}, { content: 'test' })).toThrow('Invalid "compiledSchema" parameter');
     });
+
+    test('should enforce JSON Schema format keywords', () => {
+      const schema = {
+        type: 'object',
+        properties: {
+          content: { type: 'string' },
+          timestamp: { type: 'string', format: 'date-time' }
+        },
+        required: ['content', 'timestamp'],
+        additionalProperties: false
+      };
+      const formatSchema = compileSchema(schema);
+
+      const valid = validateMessage(formatSchema, { content: 'Hello', timestamp: '2024-05-01T12:00:00Z' });
+      expect(valid.isValid).toBe(true);
+
+      const invalid = validateMessage(formatSchema, { content: 'Hello', timestamp: 'not-a-date' });
+      expect(invalid.isValid).toBe(false);
+      expect(invalid.validationErrors).toHaveLength(1);
+      expect(invalid.validationErrors[0]).toMatchObject({ keyword: 'format', instancePath: '/timestamp' });
+    });
   });
 
   describe('compileSchemas utility function', () => {
