@@ -1,7 +1,9 @@
 import { parseAsyncAPIDocumentFromFile } from './utils.js';
 import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 
 const ajv = new Ajv({ strict: false, allErrors: true });
+addFormats(ajv);
 
 /**
  * Compiles a single JSON Schema for validation.
